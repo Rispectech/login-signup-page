@@ -3,8 +3,12 @@ interface ValidationErrors {
 }
 
 interface FormData {
+  name?: string;
   username: string;
+  email?: string;
+  phone?: string;
   password: string;
+  confirmPassword?: string;
 }
 
 interface InputFieldProps {
@@ -18,4 +22,5 @@ interface InputFieldProps {
   onTogglePassword?: () => void;
   showPassword?: boolean;
 }
+
 export type { ValidationErrors, FormData, InputFieldProps };

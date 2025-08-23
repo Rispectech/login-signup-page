@@ -1,11 +1,18 @@
+import { useState } from "react";
 import LoginForm from "./components/LoginForm";
+import SignUpForm from "./components/SignupForm";
 
-function App() {
+const App: React.FC = () => {
+  const [currentView, setCurrentView] = useState<"login" | "signup">("login");
+
   return (
-    <>
-      <LoginForm />
-    </>
+    <div>
+      {currentView === "login" ? (
+        <LoginForm onSwitchToSignUp={() => setCurrentView("signup")} />
+      ) : (
+        <SignUpForm onSwitchToLogin={() => setCurrentView("login")} />
+      )}
+    </div>
   );
-}
-
+};
 export default App;

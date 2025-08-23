@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FormData, ValidationErrors } from "../types/global";
 import InputField from "./InputField";
 
-const LoginForm = () => {
+const LoginForm: React.FC<{ onSwitchToSignUp: () => void }> = ({ onSwitchToSignUp }) => {
   const [formData, setFormData] = useState<FormData>({
     username: "",
     password: "",
@@ -34,10 +34,11 @@ const LoginForm = () => {
               value={formData.username}
               onChange={(value) => handleInputChange("username", value)}
               error={errors.username}
+              placeholder="Enter your username"
             />
 
             <InputField
-              label="NEW PASSWORD"
+              label="PASSWORD"
               type="password"
               value={formData.password}
               onChange={(value) => handleInputChange("password", value)}
@@ -45,6 +46,7 @@ const LoginForm = () => {
               showPasswordToggle={true}
               onTogglePassword={() => setShowPassword(!showPassword)}
               showPassword={showPassword}
+              placeholder="Enter your password"
             />
 
             <button
@@ -56,7 +58,11 @@ const LoginForm = () => {
 
             <div className="text-center mt-6">
               <span className="text-gray-600">Don't have Account? </span>
-              <button type="button" className="text-teal-600 font-medium hover:underline">
+              <button
+                type="button"
+                className="text-teal-600 font-medium hover:underline"
+                onClick={onSwitchToSignUp}
+              >
                 SignUp
               </button>
             </div>
