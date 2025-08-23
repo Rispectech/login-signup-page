@@ -1,0 +1,70 @@
+import { useState } from "react";
+import { FormData, ValidationErrors } from "../types/global";
+import InputField from "./InputField";
+
+const LoginForm = () => {
+  const [formData, setFormData] = useState<FormData>({
+    username: "",
+    password: "",
+  });
+  const [errors, setErrors] = useState<ValidationErrors>({});
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 to-teal-100 p-4">
+      <div className="w-full max-w-md">
+        <div className="bg-teal-600 text-white text-center py-8 rounded-t-lg">
+          <h1 className="text-3xl font-light">Login</h1>
+          <p className="text-teal-100 mt-2">Sign in to continue</p>
+        </div>
+
+        <div className="bg-white p-8 rounded-b-lg shadow-lg">
+          <form className="space-y-6">
+            <InputField
+              label="USERNAME"
+              type="text"
+              value={formData.username}
+              onChange={(value) => handleInputChange("username", value)}
+              error={errors.username}
+            />
+
+            <InputField
+              label="NEW PASSWORD"
+              type="password"
+              value={formData.password}
+              onChange={(value) => handleInputChange("password", value)}
+              error={errors.password}
+              showPasswordToggle={true}
+              onTogglePassword={() => setShowPassword(!showPassword)}
+              showPassword={showPassword}
+            />
+
+            <button
+              type="submit"
+              className="w-full bg-teal-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-teal-700 transition-colors duration-200"
+            >
+              LOGIN
+            </button>
+
+            <div className="text-center mt-6">
+              <span className="text-gray-600">Don't have Account? </span>
+              <button type="button" className="text-teal-600 font-medium hover:underline">
+                SignUp
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LoginForm;
