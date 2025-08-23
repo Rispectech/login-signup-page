@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { FormData, ValidationErrors } from "../types/global";
+import z from "zod";
+import { FormData, SnackbarType, ValidationErrors } from "../types/global";
+import { UserFormData, userValidationSchema } from "../validation/auth";
 import InputField from "./InputField";
 
-const SignUpForm: React.FC<{ onSwitchToLogin: () => void }> = ({ onSwitchToLogin }) => {
+const SignUpForm: React.FC<{
+  onSwitchToLogin: () => void;
+  showSnackbar: (message: string, type: SnackbarType) => void;
+}> = ({ onSwitchToLogin, showSnackbar }) => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     username: "",
@@ -17,16 +22,41 @@ const SignUpForm: React.FC<{ onSwitchToLogin: () => void }> = ({ onSwitchToLogin
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
   const handleSubmit = () => {
-    alert("Sign up successful! Redirecting to login...");
-    console.log("Sign up data:", formData);
-    setTimeout(() => onSwitchToLogin(), 1000);
+    try {
+      userValidationSchema.parse(formData);
+
+      setErrors({});
+      showSnackbar("Registration successful! Welcome aboard! 🎉", "success");
+
+      setFormData({
+        name: "",
+        username: "",
+        email: "",
+        phone: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      setTimeout(() => onSwitchToLogin(), 1000);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const newErrors: Partial<Record<keyof UserFormData, string>> = {};
+
+        error.issues.forEach((issue) => {
+          const field = issue.path[0] as keyof UserFormData;
+          newErrors[field] = issue.message;
+        });
+
+        setErrors(newErrors);
+        showSnackbar("Please fix the errors in the form", "error");
+      }
+    }
   };
 
   return (
@@ -95,11 +125,19 @@ const SignUpForm: React.FC<{ onSwitchToLogin: () => void }> = ({ onSwitchToLogin
               />
             </div>
 
-            <div className="flex justify-end mt-8">
+            <div className="flex justify-end mt-8 gap-2">
+              <button
+                type="button"
+                onClick={onSwitchToLogin}
+                className=" border-2 border-teal-600 text-teal-600 bg-transparent py-3 px-12 rounded-md font-semibold hover:bg-teal-50 transition-colors duration-200 cursor-pointer"
+              >
+                LOG IN
+              </button>
+
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="bg-teal-600 text-white py-3 px-12 rounded-lg font-medium hover:bg-teal-700 transition-colors duration-200"
+                className="bg-teal-600 text-white py-3 px-12 rounded-lg font-medium hover:bg-teal-700 transition-colors duration-200 cursor-pointer"
               >
                 SIGN UP
               </button>

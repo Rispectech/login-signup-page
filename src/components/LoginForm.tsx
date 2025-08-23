@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { FormData, ValidationErrors } from "../types/global";
+import z from "zod";
+import { FormData, SnackbarType, ValidationErrors } from "../types/global";
+import { LoginFormData, loginValidationSchema } from "../validation/auth";
 import InputField from "./InputField";
 
-const LoginForm: React.FC<{ onSwitchToSignUp: () => void }> = ({ onSwitchToSignUp }) => {
+const LoginForm: React.FC<{
+  onSwitchToSignUp: () => void;
+  showSnackbar: (message: string, type: SnackbarType) => void;
+}> = ({ onSwitchToSignUp, showSnackbar }) => {
   const [formData, setFormData] = useState<FormData>({
     username: "",
     password: "",
@@ -12,9 +17,31 @@ const LoginForm: React.FC<{ onSwitchToSignUp: () => void }> = ({ onSwitchToSignU
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  const handleSubmit = () => {
+    try {
+      loginValidationSchema.parse(formData);
+
+      setErrors({});
+      showSnackbar("Login successful! Welcome back! 🎉", "success");
+
+      setFormData({ username: "", password: "" });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const newErrors: Partial<Record<keyof LoginFormData, string>> = {};
+
+        error.issues.forEach((issue) => {
+          const field = issue.path[0] as keyof LoginFormData;
+          newErrors[field] = issue.message;
+        });
+
+        setErrors(newErrors);
+        showSnackbar("Please fill in all required fields", "error");
+      }
     }
   };
 
@@ -52,6 +79,7 @@ const LoginForm: React.FC<{ onSwitchToSignUp: () => void }> = ({ onSwitchToSignU
             <button
               type="submit"
               className="w-full bg-teal-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-teal-700 transition-colors duration-200"
+              onClick={handleSubmit}
             >
               LOGIN
             </button>
@@ -60,7 +88,7 @@ const LoginForm: React.FC<{ onSwitchToSignUp: () => void }> = ({ onSwitchToSignU
               <span className="text-gray-600">Don't have Account? </span>
               <button
                 type="button"
-                className="text-teal-600 font-medium hover:underline"
+                className="text-teal-600 font-medium hover:underline cursor-pointer"
                 onClick={onSwitchToSignUp}
               >
                 SignUp

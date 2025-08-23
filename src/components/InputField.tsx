@@ -35,7 +35,7 @@ const InputField: React.FC<InputFieldProps> = ({
         <label
           className={`absolute left-3 px-1 bg-white font-medium text-teal-600 uppercase tracking-wide transition-all duration-200 ease-in-out pointer-events-none ${
             isFloating ? "-top-2 text-xs scale-90" : "top-3 text-sm scale-100"
-          }`}
+          } ${error} ? text-red-500`}
         >
           {label}
         </label>

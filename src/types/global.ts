@@ -23,4 +23,6 @@ interface InputFieldProps {
   showPassword?: boolean;
 }
 
+export type SnackbarType = "success" | "error" | "warning" | "info";
+
 export type { ValidationErrors, FormData, InputFieldProps };
