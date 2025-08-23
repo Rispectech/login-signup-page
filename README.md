@@ -55,13 +55,12 @@ npm run preview
 
 ## ✨ Features
 
-- Clean and modern UI with **Tailwind CSS**
+- Simple and clean UI with **Tailwind CSS**
 - Form validation with **Zod**
-- Beautiful icons from **Lucide React**
-- Smooth animations and transitions
-- Responsive design for all devices
+- Icons from **Lucide React**
+- Responsive design for mobile and desktop
 - TypeScript for type safety
-- Hot module replacement for fast development
+- Fast development with Vite and HMR
 
 ## 📁 Project Structure
 
