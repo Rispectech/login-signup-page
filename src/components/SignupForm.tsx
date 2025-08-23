@@ -125,7 +125,7 @@ const SignUpForm: React.FC<{
               />
             </div>
 
-            <div className="flex justify-end mt-8 gap-2">
+            <div className="flex flex-col md:flex-row md:justify-end mt-8 gap-2">
               <button
                 type="button"
                 onClick={onSwitchToLogin}
